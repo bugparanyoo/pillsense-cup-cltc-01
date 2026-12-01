@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Pillsense Cup — BLE Wi-Fi Setup</title>
+  <title>Pillsense Cup — ควบคุมและตั้งค่า</title>
   <style>
     body {
       font-family: sans-serif;
@@ -12,30 +12,38 @@
       margin: 0;
       padding: 16px;
     }
+    .wrap {
+      max-width: 520px;
+      margin: 0 auto;
+    }
     .card {
-      max-width: 480px;
-      margin: 0 auto 14px;
       background: #1e293b;
       border-radius: 14px;
       padding: 16px;
+      margin-bottom: 14px;
     }
     h1 {
-      margin: 0 0 8px;
+      margin: 0 0 6px;
       font-size: 20px;
       color: #38bdf8;
     }
+    h2 {
+      margin: 0 0 10px;
+      font-size: 17px;
+      color: #38bdf8;
+    }
     p.note {
-      margin: 0 0 14px;
+      margin: 0 0 12px;
       font-size: 13px;
       color: #94a3b8;
       line-height: 1.5;
     }
     label {
       display: block;
-      margin-top: 10px;
+      margin-top: 8px;
       font-size: 14px;
     }
-    input, button {
+    input, select, button {
       width: 100%;
       box-sizing: border-box;
       padding: 10px 12px;
@@ -44,7 +52,7 @@
       border: none;
       font-size: 15px;
     }
-    input {
+    input, select {
       background: #0f172a;
       color: #f8fafc;
       border: 1px solid #334155;
@@ -62,40 +70,100 @@
       opacity: 0.5;
       cursor: not-allowed;
     }
+    .row {
+      display: flex;
+      gap: 8px;
+    }
+    .row > div {
+      flex: 1;
+    }
+    .alert {
+      padding: 12px;
+      border-radius: 10px;
+      margin-bottom: 10px;
+      font-weight: bold;
+    }
+    .info { background: #1d4ed8; }
+    .warn { background: #b45309; }
+    .danger { background: #b91c1c; }
+    .success { background: #15803d; }
     #logBox {
       background: #090d16;
       border: 1px solid #334155;
       border-radius: 8px;
       padding: 10px;
       font-family: monospace;
-      font-size: 13px;
+      font-size: 12px;
       white-space: pre-wrap;
-      min-height: 90px;
+      min-height: 85px;
       color: #bae6fd;
+    }
+    small {
+      color: #94a3b8;
+      display: block;
+      margin-top: 6px;
+      line-height: 1.4;
+    }
+    a.ip-link {
+      color: #7dd3fc;
+      font-weight: bold;
     }
   </style>
 </head>
 <body>
-  <div class="card">
-    <h1>Pillsense Cup</h1>
-    <p class="note">
-      ตั้งค่า Wi-Fi ผ่าน Web Bluetooth (ใช้ Chrome/Edge บนคอมพิวเตอร์หรือ Android เปิดผ่าน https:// หรือ localhost)
-    </p>
-    <button id="btnConnect" onclick="connectBle()">1. เชื่อมต่อ BLE (Pillsense-Cup-BLE)</button>
+  <div class="wrap">
+    <div class="card">
+      <h1>Pillsense Cup</h1>
+      <p class="note">
+        ตั้งค่า Wi-Fi ผ่าน BLE บน Chrome/Edge (คอมพิวเตอร์หรือ Android) แล้วควบคุมตารางยาผ่าน IP ของบอร์ดในวง Wi-Fi เดียวกัน
+      </p>
+      <button id="btnConnect" onclick="connectBle()">1. เชื่อมต่อ BLE (Pillsense-Cup-BLE)</button>
 
-    <label for="ssid">ชื่อ Wi-Fi (SSID)</label>
-    <input id="ssid" type="text" placeholder="เช่น MyHomeWiFi" />
+      <label for="ssid">ชื่อ Wi-Fi (SSID — แนะนำคลื่น 2.4 GHz)</label>
+      <input id="ssid" type="text" placeholder="เช่น MultiWifi_2.4GHz" />
 
-    <label for="password">รหัสผ่าน Wi-Fi</label>
-    <input id="password" type="password" placeholder="รหัสผ่าน Wi-Fi" />
+      <label for="password">รหัสผ่าน Wi-Fi</label>
+      <input id="password" type="password" placeholder="รหัสผ่าน Wi-Fi" />
 
-    <button id="btnSend" onclick="sendWifi()" disabled>2. ส่งค่า Wi-Fi เข้าบอร์ด</button>
-    <button id="btnReset" class="secondary" onclick="resetWifi()" disabled>ล้างค่า Wi-Fi เดิม (RESET_WIFI)</button>
-  </div>
+      <button id="btnSend" onclick="sendWifi()" disabled>2. ส่งค่า Wi-Fi เข้าบอร์ด</button>
+      <button id="btnReset" class="secondary" onclick="resetWifi()" disabled>ล้างค่า Wi-Fi เดิม (RESET_WIFI)</button>
 
-  <div class="card">
-    <label>สถานะการตอบกลับ</label>
-    <div id="logBox">รอเชื่อมต่อ BLE...</div>
+      <label>สถานะ BLE</label>
+      <div id="logBox">รอเชื่อมต่อ BLE...</div>
+    </div>
+
+    <div class="card">
+      <h2>สถานะและตารางการกินยา (ผ่าน Wi-Fi)</h2>
+      <label for="deviceIp">IP ของบอร์ดในวง Wi-Fi เดียวกัน</label>
+      <div class="row">
+        <input id="deviceIp" type="text" placeholder="เช่น 192.168.1.168" />
+        <button onclick="applyDeviceIp()" style="max-width: 140px;">เชื่อม IP</button>
+      </div>
+      <small>
+        ลิงก์ตรงของบอร์ด: <a id="directIpLink" class="ip-link" href="#" target="_blank" rel="noopener">ยังไม่ระบุ IP</a>
+        (หากเปิดหน้านี้จาก https:// แล้วดึงข้อมูลข้าม HTTP ไม่ได้ ให้กดเปิดลิงก์ตรงด้านบน)
+      </small>
+
+      <div id="alertBox" class="alert info" style="margin-top:12px;">ยังไม่ได้เชื่อมต่อ IP ของบอร์ด</div>
+      <div id="clockText">เวลาปัจจุบัน: --:--:--</div>
+      <small id="statusMeta"></small>
+
+      <label for="nextSlot">เลือกรอบยาถัดไป</label>
+      <select id="nextSlot">
+        <option value="1">มื้อเช้า (Morning)</option>
+        <option value="2">มื้อกลางวัน (Noon)</option>
+        <option value="3">มื้อเย็น (Evening)</option>
+        <option value="0">ปิดรอบชั่วคราว</option>
+      </select>
+
+      <div class="row">
+        <div><label>เช้า</label><input id="tMorning" type="time" value="08:00"></div>
+        <div><label>กลางวัน</label><input id="tNoon" type="time" value="12:00"></div>
+        <div><label>เย็น</label><input id="tEvening" type="time" value="18:00"></div>
+      </div>
+
+      <button onclick="saveConfig()">บันทึกตารางการกินยา</button>
+    </div>
   </div>
 
   <script>
@@ -104,12 +172,50 @@
 
     let bleChar = null;
     let bleDevice = null;
+    let lastSeq = -1;
+    let initializedForm = false;
+    let pollTimer = null;
 
     function logMsg(text) {
       const box = document.getElementById("logBox");
       const now = new Date().toLocaleTimeString("th-TH");
       box.textContent += `[${now}] ${text}\n`;
       box.scrollTop = box.scrollHeight;
+    }
+
+    function fmtHM(h, m) {
+      return String(h).padStart(2, "0") + ":" + String(m).padStart(2, "0");
+    }
+
+    function getBaseUrl() {
+      const raw = document.getElementById("deviceIp").value.trim().replace(/^https?:\/\//i, "").replace(/\/+$/, "");
+      return raw ? `http://${raw}` : "";
+    }
+
+    function updateIpLink() {
+      const base = getBaseUrl();
+      const link = document.getElementById("directIpLink");
+      if (base) {
+        link.href = base;
+        link.textContent = base;
+      } else {
+        link.href = "#";
+        link.textContent = "ยังไม่ระบุ IP";
+      }
+    }
+
+    function applyDeviceIp() {
+      const base = getBaseUrl();
+      if (!base) {
+        alert("กรุณากรอก IP ของบอร์ด เช่น 192.168.1.168");
+        return;
+      }
+      localStorage.setItem("pillsense_ip", base.replace(/^http:\/\//i, ""));
+      initializedForm = false;
+      updateIpLink();
+      pollStatus();
+      if (pollTimer) clearInterval(pollTimer);
+      pollTimer = setInterval(pollStatus, 2500);
     }
 
     async function connectBle() {
@@ -138,6 +244,11 @@
         bleChar.addEventListener("characteristicvaluechanged", (event) => {
           const msg = new TextDecoder().decode(event.target.value);
           logMsg("บอร์ดตอบกลับ: " + msg);
+          const match = msg.match(/OK:\s*Connected IP\s+([0-9.]+)/i);
+          if (match && match[1]) {
+            document.getElementById("deviceIp").value = match[1];
+            applyDeviceIp();
+          }
         });
 
         document.getElementById("btnSend").disabled = false;
@@ -168,6 +279,67 @@
     async function resetWifi() {
       await writeText("RESET_WIFI");
     }
+
+    async function pollStatus() {
+      const base = getBaseUrl();
+      if (!base) return;
+      try {
+        const r = await fetch(`${base}/api/status`);
+        const d = await r.json();
+        document.getElementById("clockText").innerText = "เวลาปัจจุบัน: " + d.time + " | แจ้งเตือนดื่มน้ำทุก 1 ชม.";
+        document.getElementById("statusMeta").innerText = "IP: " + d.ip + " | รอบถัดไป: " + d.slotLabel;
+
+        const box = document.getElementById("alertBox");
+        box.className = "alert " + d.alertLevel;
+        box.innerText = "🔔 " + d.alertTitle + ": " + d.alertMessage;
+
+        if (d.alertSeq !== lastSeq) {
+          lastSeq = d.alertSeq;
+          if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+        }
+
+        if (!initializedForm) {
+          document.getElementById("nextSlot").value = d.nextSlot;
+          document.getElementById("tMorning").value = fmtHM(d.mH, d.mM);
+          document.getElementById("tNoon").value = fmtHM(d.nH, d.nM);
+          document.getElementById("tEvening").value = fmtHM(d.eH, d.eM);
+          initializedForm = true;
+        }
+      } catch (e) {
+        const box = document.getElementById("alertBox");
+        box.className = "alert warn";
+        box.innerText = "ดึงสถานะผ่าน HTTP ไม่ได้ — กดเปิดลิงก์ตรงของบอร์ดด้านบนหรือตรวจวง Wi-Fi เดียวกัน";
+      }
+    }
+
+    async function saveConfig() {
+      const base = getBaseUrl();
+      if (!base) {
+        alert("กรุณาระบุ IP ของบอร์ดก่อนบันทึก");
+        return;
+      }
+      const slot = document.getElementById("nextSlot").value;
+      const m = document.getElementById("tMorning").value.split(":");
+      const n = document.getElementById("tNoon").value.split(":");
+      const e = document.getElementById("tEvening").value.split(":");
+      const q = `${base}/api/set?slot=${slot}&mH=${m[0]}&mM=${m[1]}&nH=${n[0]}&nM=${n[1]}&eH=${e[0]}&eM=${e[1]}`;
+      try {
+        await fetch(q);
+        initializedForm = false;
+        alert("บันทึกตารางการกินยาเรียบร้อยแล้ว");
+        pollStatus();
+      } catch (err) {
+        alert("บันทึกไม่สำเร็จ ให้เปิดลิงก์ตรงของบอร์ดในวง Wi-Fi เดียวกันแล้วบันทึกครับ");
+      }
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      const savedIp = localStorage.getItem("pillsense_ip");
+      if (savedIp) {
+        document.getElementById("deviceIp").value = savedIp;
+        applyDeviceIp();
+      }
+    });
   </script>
 </body>
 </html>
