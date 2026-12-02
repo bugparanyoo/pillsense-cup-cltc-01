@@ -3,121 +3,216 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Pillsense Cup — ควบคุมและตั้งค่า</title>
+  <title>Pillsense Cup — ตั้งค่าและติดตามการกินยา/น้ำ</title>
   <style>
-    body {
-      font-family: sans-serif;
-      background: #0f172a;
-      color: #f8fafc;
-      margin: 0;
-      padding: 16px;
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #0284c7;
+      --primary-dark: #0369a1;
+      --soft-blue: #e0f2fe;
+      --success-bg: #dcfce7;
+      --success-fg: #166534;
+      --warn-bg: #fef3c7;
+      --warn-fg: #92400e;
+      --danger-bg: #fee2e2;
+      --danger-fg: #991b1b;
+      --info-bg: #e0f2fe;
+      --info-fg: #075985;
     }
-    .wrap {
-      max-width: 520px;
+    * { box-sizing: border-box; }
+    body {
+      font-family: "Segoe UI", Tahoma, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 18px 14px 36px;
+    }
+    .container {
+      max-width: 780px;
       margin: 0 auto;
     }
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 22px;
+      color: var(--primary-dark);
+    }
+    .brand p {
+      margin: 3px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .pill-clock {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+    }
     .card {
-      background: #1e293b;
-      border-radius: 14px;
-      padding: 16px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+    }
+    .card-title {
+      margin: 0 0 12px;
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .banner {
+      padding: 13px 16px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 14px;
       margin-bottom: 14px;
     }
-    h1 {
-      margin: 0 0 6px;
-      font-size: 20px;
-      color: #38bdf8;
+    .banner.info { background: var(--info-bg); color: var(--info-fg); }
+    .banner.success { background: var(--success-bg); color: var(--success-fg); }
+    .banner.warn { background: var(--warn-bg); color: var(--warn-fg); }
+    .banner.danger { background: var(--danger-bg); color: var(--danger-fg); }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
     }
-    h2 {
-      margin: 0 0 10px;
-      font-size: 17px;
-      color: #38bdf8;
+    .stat-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
     }
-    p.note {
-      margin: 0 0 12px;
-      font-size: 13px;
-      color: #94a3b8;
-      line-height: 1.5;
+    .stat-label { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    .stat-val { font-size: 20px; font-weight: 700; color: var(--primary-dark); }
+    .stat-sub { font-size: 12px; color: var(--muted); margin-top: 3px; }
+    .progress-wrap {
+      background: #e2e8f0;
+      border-radius: 999px;
+      height: 10px;
+      overflow: hidden;
+      margin: 8px 0 4px;
+    }
+    .progress-bar {
+      background: linear-gradient(90deg, #0ea5e9, #0284c7);
+      height: 100%;
+      transition: width 0.35s ease;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+    @media (max-width: 600px) {
+      .form-grid { grid-template-columns: 1fr; }
     }
     label {
       display: block;
-      margin-top: 8px;
-      font-size: 14px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #334155;
+      margin-top: 10px;
+      margin-bottom: 5px;
     }
-    input, select, button {
+    select, input, button {
       width: 100%;
-      box-sizing: border-box;
-      padding: 10px 12px;
-      margin-top: 6px;
-      border-radius: 8px;
-      border: none;
-      font-size: 15px;
+      padding: 11px 13px;
+      border-radius: 10px;
+      font-size: 14px;
+      border: 1px solid #cbd5e1;
     }
-    input, select {
-      background: #0f172a;
-      color: #f8fafc;
-      border: 1px solid #334155;
-    }
+    select, input { background: #ffffff; color: var(--text); }
     button {
-      background: #0284c7;
-      color: #fff;
-      font-weight: bold;
+      border: none;
+      background: var(--primary);
+      color: #ffffff;
+      font-weight: 700;
       cursor: pointer;
+      margin-top: 12px;
     }
+    button:hover { background: var(--primary-dark); }
     button.secondary {
-      background: #475569;
+      background: #eef2f6;
+      color: #334155;
+      border: 1px solid #cbd5e1;
     }
-    button:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
+    button.secondary:hover { background: #e2e8f0; }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
     }
-    .row {
+    @media (max-width: 520px) {
+      .btn-row { grid-template-columns: 1fr; }
+    }
+    .ip-row {
       display: flex;
       gap: 8px;
+      align-items: center;
     }
-    .row > div {
-      flex: 1;
+    .ip-row input { margin-top: 0; }
+    .ip-row button { margin-top: 0; max-width: 140px; }
+    .table-wrap { overflow-x: auto; margin-top: 8px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 10px 8px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 700; background: #f8fafc; }
+    .badge-drunk {
+      display: inline-block;
+      background: var(--soft-blue);
+      color: var(--primary-dark);
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 12px;
     }
-    .alert {
-      padding: 12px;
-      border-radius: 10px;
-      margin-bottom: 10px;
-      font-weight: bold;
-    }
-    .info { background: #1d4ed8; }
-    .warn { background: #b45309; }
-    .danger { background: #b91c1c; }
-    .success { background: #15803d; }
     #logBox {
-      background: #090d16;
-      border: 1px solid #334155;
-      border-radius: 8px;
-      padding: 10px;
-      font-family: monospace;
+      background: #0f172a;
+      color: #bae6fd;
+      border-radius: 12px;
+      padding: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       font-size: 12px;
       white-space: pre-wrap;
-      min-height: 85px;
-      color: #bae6fd;
+      min-height: 90px;
+      margin-top: 8px;
     }
-    small {
-      color: #94a3b8;
-      display: block;
-      margin-top: 6px;
-      line-height: 1.4;
-    }
-    a.ip-link {
-      color: #7dd3fc;
-      font-weight: bold;
-    }
+    .meta-foot { font-size: 12px; color: var(--muted); margin-top: 10px; line-height: 1.5; }
+    a.ip-link { color: var(--primary-dark); font-weight: 700; }
   </style>
 </head>
 <body>
-  <div class="wrap">
+  <div class="container">
+    <div class="header">
+      <div class="brand">
+        <h1>Pillsense Cup</h1>
+        <p>ตั้งค่า Wi-Fi ผ่าน BLE และติดตามรอบการกินยา + แทรคปริมาณการกินน้ำรายชั่วโมง</p>
+      </div>
+      <div class="pill-clock" id="clockText">เวลาปัจจุบัน: --:--:--</div>
+    </div>
+
     <div class="card">
-      <h1>Pillsense Cup</h1>
-      <p class="note">
-        ตั้งค่า Wi-Fi ผ่าน BLE บน Chrome/Edge (คอมพิวเตอร์หรือ Android) แล้วควบคุมตารางยาผ่าน IP ของบอร์ดในวง Wi-Fi เดียวกัน
+      <div class="card-title">1. ตั้งค่าการเชื่อมต่อ Wi-Fi ผ่าน Web Bluetooth</div>
+      <p class="meta-foot" style="margin-top:0;">
+        ใช้ Chrome หรือ Edge บนคอมพิวเตอร์หรือ Android (รอสูงสุด 3 นาทีต่อรอบการเชื่อมต่อ)
       </p>
-      <button id="btnConnect" onclick="connectBle()">1. เชื่อมต่อ BLE (Pillsense-Cup-BLE)</button>
+      <button id="btnConnect" onclick="connectBle()">เชื่อมต่อ BLE (Pillsense-Cup-BLE)</button>
 
       <label for="ssid">ชื่อ Wi-Fi (SSID — แนะนำคลื่น 2.4 GHz)</label>
       <input id="ssid" type="text" placeholder="เช่น MultiWifi_2.4GHz" />
@@ -125,29 +220,76 @@
       <label for="password">รหัสผ่าน Wi-Fi</label>
       <input id="password" type="password" placeholder="รหัสผ่าน Wi-Fi" />
 
-      <button id="btnSend" onclick="sendWifi()" disabled>2. ส่งค่า Wi-Fi เข้าบอร์ด</button>
-      <button id="btnReset" class="secondary" onclick="resetWifi()" disabled>ล้างค่า Wi-Fi เดิม (RESET_WIFI)</button>
+      <div class="btn-row">
+        <button id="btnSend" onclick="sendWifi()" disabled>ส่งค่า Wi-Fi เข้าบอร์ด</button>
+        <button id="btnReset" class="secondary" onclick="resetWifi()" disabled>ล้างค่า Wi-Fi (RESET_WIFI)</button>
+      </div>
 
-      <label>สถานะ BLE</label>
+      <label>สถานะการตอบกลับจาก BLE</label>
       <div id="logBox">รอเชื่อมต่อ BLE...</div>
     </div>
 
     <div class="card">
-      <h2>สถานะและตารางการกินยา (ผ่าน Wi-Fi)</h2>
+      <div class="card-title">2. สถานะการกินยาและการแทรคการกินน้ำ (ผ่าน Wi-Fi)</div>
       <label for="deviceIp">IP ของบอร์ดในวง Wi-Fi เดียวกัน</label>
-      <div class="row">
+      <div class="ip-row">
         <input id="deviceIp" type="text" placeholder="เช่น 192.168.1.168" />
-        <button onclick="applyDeviceIp()" style="max-width: 140px;">เชื่อม IP</button>
+        <button onclick="applyDeviceIp()">เชื่อม IP</button>
       </div>
-      <small>
+      <div class="meta-foot">
         ลิงก์ตรงของบอร์ด: <a id="directIpLink" class="ip-link" href="#" target="_blank" rel="noopener">ยังไม่ระบุ IP</a>
-        (หากเปิดหน้านี้จาก https:// แล้วดึงข้อมูลข้าม HTTP ไม่ได้ ให้กดเปิดลิงก์ตรงด้านบน)
-      </small>
+        (หากเปิดหน้านี้จาก https:// แล้วเบราว์เซอร์กั้นการเรียกข้าม HTTP ให้กดเปิดลิงก์ตรงด้านบน)
+      </div>
 
-      <div id="alertBox" class="alert info" style="margin-top:12px;">ยังไม่ได้เชื่อมต่อ IP ของบอร์ด</div>
-      <div id="clockText">เวลาปัจจุบัน: --:--:--</div>
-      <small id="statusMeta"></small>
+      <div id="alertBox" class="banner info" style="margin-top:12px;">ยังไม่ได้เชื่อมต่อ IP ของบอร์ด</div>
 
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-label">ยอดดื่มน้ำสะสมวันนี้</div>
+          <div class="stat-val" id="drunkTodayVal">0 ml</div>
+          <div class="stat-sub">แทรคระดับน้ำอัตโนมัติทุก 1 ชม.</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">ระดับน้ำในกระบอกล่าสุด</div>
+          <div class="stat-val" id="waterLevelVal">0%</div>
+          <div class="progress-wrap"><div class="progress-bar" id="waterBar" style="width:0%"></div></div>
+          <div class="stat-sub" id="waterMlSub">0 / 400 ml</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">รอบการกินยาถัดไป</div>
+          <div class="stat-val" id="nextSlotVal" style="font-size:17px;">Morning (เช้า)</div>
+          <div class="stat-sub" id="ipText">IP: --</div>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="secondary" onclick="trackWaterNow()">อ่านและแทรคค่าน้ำตอนนี้ (1 ชม.)</button>
+        <button class="secondary" onclick="simulateWaterSample()">จำลองอ่านค่าน้ำ (ทดสอบแทรค)</button>
+      </div>
+      <div class="meta-foot" id="sensorModeText">โหมดแทรคน้ำ: รอการซิงค์เวลา NTP</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">3. บันทึกการแทรคการกินน้ำรายชั่วโมง</div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>เวลาที่อ่าน</th>
+              <th>ระดับน้ำ</th>
+              <th>ปริมาณในกระบอก</th>
+              <th>ดื่มไปรอบนี้</th>
+            </tr>
+          </thead>
+          <tbody id="waterLogBody">
+            <tr><td colspan="4" style="color:#64748b; text-align:center;">ยังไม่มีข้อมูลการแทรคค่าน้ำ</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">4. ตั้งค่ารอบการกินยา</div>
       <label for="nextSlot">เลือกรอบยาถัดไป</label>
       <select id="nextSlot">
         <option value="1">มื้อเช้า (Morning)</option>
@@ -156,13 +298,13 @@
         <option value="0">ปิดรอบชั่วคราว</option>
       </select>
 
-      <div class="row">
-        <div><label>เช้า</label><input id="tMorning" type="time" value="08:00"></div>
-        <div><label>กลางวัน</label><input id="tNoon" type="time" value="12:00"></div>
-        <div><label>เย็น</label><input id="tEvening" type="time" value="18:00"></div>
+      <div class="form-grid">
+        <div><label for="tMorning">มื้อเช้า</label><input id="tMorning" type="time" value="08:00"></div>
+        <div><label for="tNoon">มื้อกลางวัน</label><input id="tNoon" type="time" value="12:00"></div>
+        <div><label for="tEvening">มื้อเย็น</label><input id="tEvening" type="time" value="18:00"></div>
       </div>
 
-      <button onclick="saveConfig()">บันทึกตารางการกินยา</button>
+      <button onclick="saveConfig()">บันทึกการตั้งค่า</button>
     </div>
   </div>
 
@@ -280,23 +422,50 @@
       await writeText("RESET_WIFI");
     }
 
+    function renderLogs(logs) {
+      const tbody = document.getElementById("waterLogBody");
+      if (!logs || logs.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="4" style="color:#64748b; text-align:center;">ยังไม่มีข้อมูลการแทรคค่าน้ำ</td></tr>';
+        return;
+      }
+      const reversed = [...logs].reverse();
+      tbody.innerHTML = reversed.map(item => `
+        <tr>
+          <td><strong>${item.time}</strong></td>
+          <td>${item.levelPct}%</td>
+          <td>${item.waterMl} ml</td>
+          <td><span class="badge-drunk">-${item.drunkMl} ml</span></td>
+        </tr>
+      `).join("");
+    }
+
     async function pollStatus() {
       const base = getBaseUrl();
       if (!base) return;
       try {
         const r = await fetch(`${base}/api/status`);
         const d = await r.json();
-        document.getElementById("clockText").innerText = "เวลาปัจจุบัน: " + d.time + " | แจ้งเตือนดื่มน้ำทุก 1 ชม.";
-        document.getElementById("statusMeta").innerText = "IP: " + d.ip + " | รอบถัดไป: " + d.slotLabel;
+
+        document.getElementById("clockText").innerText = "เวลาปัจจุบัน: " + d.time;
+        document.getElementById("ipText").innerText = "IP: " + d.ip;
+        document.getElementById("nextSlotVal").innerText = d.slotLabel;
+
+        document.getElementById("drunkTodayVal").innerText = d.drunkTodayMl + " ml";
+        document.getElementById("waterLevelVal").innerText = d.waterPct + "%";
+        document.getElementById("waterBar").style.width = Math.max(0, Math.min(100, d.waterPct)) + "%";
+        document.getElementById("waterMlSub").innerText = d.waterMl + " / " + d.capacityMl + " ml";
+        document.getElementById("sensorModeText").innerText = "โหมดแทรคน้ำ: " + d.waterMode + " | อ่านทุก 1 ชั่วโมง";
 
         const box = document.getElementById("alertBox");
-        box.className = "alert " + d.alertLevel;
-        box.innerText = "🔔 " + d.alertTitle + ": " + d.alertMessage;
+        box.className = "banner " + d.alertLevel;
+        box.innerText = d.alertTitle + ": " + d.alertMessage;
 
         if (d.alertSeq !== lastSeq) {
           lastSeq = d.alertSeq;
-          if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+          if (navigator.vibrate) navigator.vibrate([180, 90, 180]);
         }
+
+        renderLogs(d.waterLogs || []);
 
         if (!initializedForm) {
           document.getElementById("nextSlot").value = d.nextSlot;
@@ -307,9 +476,25 @@
         }
       } catch (e) {
         const box = document.getElementById("alertBox");
-        box.className = "alert warn";
+        box.className = "banner warn";
         box.innerText = "ดึงสถานะผ่าน HTTP ไม่ได้ — กดเปิดลิงก์ตรงของบอร์ดด้านบนหรือตรวจวง Wi-Fi เดียวกัน";
       }
+    }
+
+    async function trackWaterNow() {
+      const base = getBaseUrl();
+      if (!base) return;
+      await fetch(`${base}/api/water/track`);
+      pollStatus();
+    }
+
+    async function simulateWaterSample() {
+      const base = getBaseUrl();
+      if (!base) return;
+      const currentPct = parseInt(document.getElementById("waterLevelVal").innerText, 10) || 100;
+      const nextPct = currentPct <= 15 ? 90 : Math.max(10, currentPct - 20);
+      await fetch(`${base}/api/water/track?pct=${nextPct}`);
+      pollStatus();
     }
 
     async function saveConfig() {
@@ -326,7 +511,7 @@
       try {
         await fetch(q);
         initializedForm = false;
-        alert("บันทึกตารางการกินยาเรียบร้อยแล้ว");
+        alert("บันทึกการตั้งค่าเรียบร้อยแล้ว");
         pollStatus();
       } catch (err) {
         alert("บันทึกไม่สำเร็จ ให้เปิดลิงก์ตรงของบอร์ดในวง Wi-Fi เดียวกันแล้วบันทึกครับ");
